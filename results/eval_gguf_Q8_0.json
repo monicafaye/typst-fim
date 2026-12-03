@@ -1,0 +1,105 @@
+{
+  "model": "Q8_0",
+  "gguf_file": "typst-fim-1.5b-Q8_0.gguf",
+  "size_mb": 1570.3,
+  "num_cases": 427,
+  "eval": {
+    "overall": {
+      "n": 427,
+      "compile_rate": 0.8314,
+      "non_empty_rate": 1.0,
+      "non_empty_compile_rate": 0.8314,
+      "exact_match": 0.2553,
+      "edit_similarity": 0.5498
+    },
+    "by_category": {
+      "call_args": {
+        "n": 70,
+        "compile_rate": 0.8286,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.8286,
+        "exact_match": 0.4143,
+        "edit_similarity": 0.6469
+      },
+      "code_block": {
+        "n": 70,
+        "compile_rate": 0.8571,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.8571,
+        "exact_match": 0.2714,
+        "edit_similarity": 0.5885
+      },
+      "line": {
+        "n": 70,
+        "compile_rate": 0.9,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.9,
+        "exact_match": 0.3857,
+        "edit_similarity": 0.6482
+      },
+      "markup": {
+        "n": 53,
+        "compile_rate": 0.8491,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.8491,
+        "exact_match": 0.2264,
+        "edit_similarity": 0.4769
+      },
+      "math": {
+        "n": 24,
+        "compile_rate": 0.875,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.875,
+        "exact_match": 0.3333,
+        "edit_similarity": 0.5804
+      },
+      "multiline": {
+        "n": 70,
+        "compile_rate": 0.7714,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.7714,
+        "exact_match": 0.0857,
+        "edit_similarity": 0.4845
+      },
+      "set_show": {
+        "n": 70,
+        "compile_rate": 0.7714,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.7714,
+        "exact_match": 0.1143,
+        "edit_similarity": 0.4254
+      }
+    },
+    "generation_seconds": 193.2
+  },
+  "gate": {
+    "passed": true,
+    "checks": {
+      "compile_gain_over_base": true,
+      "exact_match_gain_over_base": true,
+      "not_worse_than_prior_compile": true
+    },
+    "compile_gain_over_base": 0.185,
+    "exact_match_gain_over_base": 0.1148
+  },
+  "http_latency": {
+    "prompt_512": {
+      "runs": 15,
+      "prompt_tokens": 512,
+      "ttft_ms_median": 98.37,
+      "ttft_ms_p95": 98.8,
+      "ttft_ms_mean": 99.17,
+      "prompt_ms_median": 96.66,
+      "gen_tok_s_median": 67.07
+    },
+    "prompt_1500": {
+      "runs": 15,
+      "prompt_tokens": 1500,
+      "ttft_ms_median": 292.24,
+      "ttft_ms_p95": 293.21,
+      "ttft_ms_mean": 290.78,
+      "prompt_ms_median": 289.71,
+      "gen_tok_s_median": 67.87
+    }
+  }
+}

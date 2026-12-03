@@ -1,0 +1,40 @@
+# Training configuration for typst-fim (smoke and full LoRA/QLoRA runs)
+
+base_model: Qwen/Qwen2.5-Coder-1.5B
+load_in_4bit: auto # 4-bit QLoRA on <20 GB or non-bf16 GPUs (T4); bf16 LoRA on L4 / A100
+max_seq_length: 2048
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+optim:
+  lr: 2.0e-4
+  schedule: cosine
+  warmup_ratio: 0.03
+  epochs: 1 # ~58.5 MB (~18-20M tokens)
+  per_device_batch: 4
+  grad_accum: 8
+  weight_decay: 0.01
+
+precision: auto # fp16 on T4, bf16 on L4 / A100
+checkpoint_every: 200
+eval_every: 200
+seed: 0
+
+# Smoke test overrides
+smoke:
+  max_train_examples: 2000
+  max_val_examples: 200
+  max_steps: 60
+  checkpoint_every: 60
+  eval_every: 60

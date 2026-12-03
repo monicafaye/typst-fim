@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Typst 0.15.1
+        run: |
+          curl -fsSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz \
+            | tar -xJ -C /tmp
+          sudo install -m 755 /tmp/typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+          typst --version
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run pytest -q
+
+      - name: Check Python entrypoints
+        run: |
+          uv run python -m py_compile typstfim/*.py scripts/*.py train/train.py eval/metrics.py eval/run_eval.py export/merge_lora.py export/eval_and_bench_gguf.py
+          uv run python train/train.py --help > /dev/null
+          uv run python eval/run_eval.py --help > /dev/null
+          uv run python export/merge_lora.py --help > /dev/null
+          uv run python export/eval_and_bench_gguf.py --help > /dev/null

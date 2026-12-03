@@ -1,0 +1,433 @@
+{
+  "date": "2026-12-03",
+  "num_cases": 427,
+  "complete": true,
+  "models": {
+    "empty": {
+      "overall": {
+        "n": 427,
+        "compile_rate": 0.7728,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "by_category": {
+        "call_args": {
+          "n": 70,
+          "compile_rate": 0.6857,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        },
+        "code_block": {
+          "n": 70,
+          "compile_rate": 0.9714,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        },
+        "line": {
+          "n": 70,
+          "compile_rate": 0.4,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        },
+        "markup": {
+          "n": 53,
+          "compile_rate": 1.0,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        },
+        "math": {
+          "n": 24,
+          "compile_rate": 0.9583,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        },
+        "multiline": {
+          "n": 70,
+          "compile_rate": 0.6,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        },
+        "set_show": {
+          "n": 70,
+          "compile_rate": 0.9714,
+          "non_empty_rate": 0.0,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0
+        }
+      }
+    },
+    "base": {
+      "overall": {
+        "n": 427,
+        "compile_rate": 0.6464,
+        "non_empty_rate": 0.9977,
+        "non_empty_compile_rate": 0.6455,
+        "exact_match": 0.1405,
+        "edit_similarity": 0.3859
+      },
+      "by_category": {
+        "call_args": {
+          "n": 70,
+          "compile_rate": 0.6143,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.6143,
+          "exact_match": 0.2,
+          "edit_similarity": 0.3935
+        },
+        "code_block": {
+          "n": 70,
+          "compile_rate": 0.6571,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.6571,
+          "exact_match": 0.1714,
+          "edit_similarity": 0.4835
+        },
+        "line": {
+          "n": 70,
+          "compile_rate": 0.8,
+          "non_empty_rate": 0.9857,
+          "non_empty_compile_rate": 0.7971,
+          "exact_match": 0.3,
+          "edit_similarity": 0.5634
+        },
+        "markup": {
+          "n": 53,
+          "compile_rate": 0.8679,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.8679,
+          "exact_match": 0.1132,
+          "edit_similarity": 0.3654
+        },
+        "math": {
+          "n": 24,
+          "compile_rate": 0.5,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.5,
+          "exact_match": 0.0833,
+          "edit_similarity": 0.2882
+        },
+        "multiline": {
+          "n": 70,
+          "compile_rate": 0.5143,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.5143,
+          "exact_match": 0.0571,
+          "edit_similarity": 0.3427
+        },
+        "set_show": {
+          "n": 70,
+          "compile_rate": 0.5286,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.5286,
+          "exact_match": 0.0143,
+          "edit_similarity": 0.1954
+        }
+      }
+    },
+    "base_3b": {
+      "overall": {
+        "n": 427,
+        "compile_rate": 0.7096,
+        "non_empty_rate": 0.9813,
+        "non_empty_compile_rate": 0.7064,
+        "exact_match": 0.1639,
+        "edit_similarity": 0.425
+      },
+      "by_category": {
+        "call_args": {
+          "n": 70,
+          "compile_rate": 0.7143,
+          "non_empty_rate": 0.9714,
+          "non_empty_compile_rate": 0.7059,
+          "exact_match": 0.2857,
+          "edit_similarity": 0.474
+        },
+        "code_block": {
+          "n": 70,
+          "compile_rate": 0.7429,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.7429,
+          "exact_match": 0.2143,
+          "edit_similarity": 0.5125
+        },
+        "line": {
+          "n": 70,
+          "compile_rate": 0.8286,
+          "non_empty_rate": 0.9857,
+          "non_empty_compile_rate": 0.8406,
+          "exact_match": 0.3143,
+          "edit_similarity": 0.6211
+        },
+        "markup": {
+          "n": 53,
+          "compile_rate": 0.8491,
+          "non_empty_rate": 0.9434,
+          "non_empty_compile_rate": 0.84,
+          "exact_match": 0.0755,
+          "edit_similarity": 0.3187
+        },
+        "math": {
+          "n": 24,
+          "compile_rate": 0.75,
+          "non_empty_rate": 0.9167,
+          "non_empty_compile_rate": 0.7273,
+          "exact_match": 0.2083,
+          "edit_similarity": 0.3838
+        },
+        "multiline": {
+          "n": 70,
+          "compile_rate": 0.6143,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.6143,
+          "exact_match": 0.0429,
+          "edit_similarity": 0.3999
+        },
+        "set_show": {
+          "n": 70,
+          "compile_rate": 0.5286,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.5286,
+          "exact_match": 0.0143,
+          "edit_similarity": 0.2121
+        }
+      }
+    },
+    "base_7b": {
+      "overall": {
+        "n": 427,
+        "compile_rate": 0.6698,
+        "non_empty_rate": 0.9859,
+        "non_empty_compile_rate": 0.6698,
+        "exact_match": 0.185,
+        "edit_similarity": 0.4375
+      },
+      "by_category": {
+        "call_args": {
+          "n": 70,
+          "compile_rate": 0.6857,
+          "non_empty_rate": 0.9571,
+          "non_empty_compile_rate": 0.6716,
+          "exact_match": 0.2714,
+          "edit_similarity": 0.4725
+        },
+        "code_block": {
+          "n": 70,
+          "compile_rate": 0.5857,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.5857,
+          "exact_match": 0.1857,
+          "edit_similarity": 0.4949
+        },
+        "line": {
+          "n": 70,
+          "compile_rate": 0.8429,
+          "non_empty_rate": 0.9714,
+          "non_empty_compile_rate": 0.8676,
+          "exact_match": 0.3857,
+          "edit_similarity": 0.6281
+        },
+        "markup": {
+          "n": 53,
+          "compile_rate": 0.8302,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.8302,
+          "exact_match": 0.1321,
+          "edit_similarity": 0.367
+        },
+        "math": {
+          "n": 24,
+          "compile_rate": 0.625,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.625,
+          "exact_match": 0.2083,
+          "edit_similarity": 0.4163
+        },
+        "multiline": {
+          "n": 70,
+          "compile_rate": 0.6,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.6,
+          "exact_match": 0.0857,
+          "edit_similarity": 0.4228
+        },
+        "set_show": {
+          "n": 70,
+          "compile_rate": 0.5286,
+          "non_empty_rate": 0.9857,
+          "non_empty_compile_rate": 0.5217,
+          "exact_match": 0.0286,
+          "edit_similarity": 0.23
+        }
+      }
+    },
+    "prior": {
+      "overall": {
+        "n": 427,
+        "compile_rate": 0.3021,
+        "non_empty_rate": 0.7002,
+        "non_empty_compile_rate": 0.1438,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0964
+      },
+      "by_category": {
+        "call_args": {
+          "n": 70,
+          "compile_rate": 0.0429,
+          "non_empty_rate": 0.9286,
+          "non_empty_compile_rate": 0.0,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0806
+        },
+        "code_block": {
+          "n": 70,
+          "compile_rate": 0.1143,
+          "non_empty_rate": 0.9714,
+          "non_empty_compile_rate": 0.0882,
+          "exact_match": 0.0,
+          "edit_similarity": 0.1607
+        },
+        "line": {
+          "n": 70,
+          "compile_rate": 0.4143,
+          "non_empty_rate": 0.0714,
+          "non_empty_compile_rate": 0.8,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0069
+        },
+        "markup": {
+          "n": 53,
+          "compile_rate": 0.9623,
+          "non_empty_rate": 0.0755,
+          "non_empty_compile_rate": 0.5,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0027
+        },
+        "math": {
+          "n": 24,
+          "compile_rate": 0.0833,
+          "non_empty_rate": 0.9583,
+          "non_empty_compile_rate": 0.0435,
+          "exact_match": 0.0,
+          "edit_similarity": 0.0696
+        },
+        "multiline": {
+          "n": 70,
+          "compile_rate": 0.1857,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.1857,
+          "exact_match": 0.0,
+          "edit_similarity": 0.1913
+        },
+        "set_show": {
+          "n": 70,
+          "compile_rate": 0.3286,
+          "non_empty_rate": 0.9143,
+          "non_empty_compile_rate": 0.2656,
+          "exact_match": 0.0,
+          "edit_similarity": 0.1229
+        }
+      }
+    },
+    "tuned": {
+      "overall": {
+        "n": 427,
+        "compile_rate": 0.8267,
+        "non_empty_rate": 1.0,
+        "non_empty_compile_rate": 0.8267,
+        "exact_match": 0.2576,
+        "edit_similarity": 0.5465
+      },
+      "by_category": {
+        "call_args": {
+          "n": 70,
+          "compile_rate": 0.8286,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.8286,
+          "exact_match": 0.4143,
+          "edit_similarity": 0.6444
+        },
+        "code_block": {
+          "n": 70,
+          "compile_rate": 0.8429,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.8429,
+          "exact_match": 0.2714,
+          "edit_similarity": 0.5847
+        },
+        "line": {
+          "n": 70,
+          "compile_rate": 0.9,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.9,
+          "exact_match": 0.4,
+          "edit_similarity": 0.6519
+        },
+        "markup": {
+          "n": 53,
+          "compile_rate": 0.8491,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.8491,
+          "exact_match": 0.1887,
+          "edit_similarity": 0.4495
+        },
+        "math": {
+          "n": 24,
+          "compile_rate": 0.875,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.875,
+          "exact_match": 0.3333,
+          "edit_similarity": 0.6015
+        },
+        "multiline": {
+          "n": 70,
+          "compile_rate": 0.7571,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.7571,
+          "exact_match": 0.1143,
+          "edit_similarity": 0.4831
+        },
+        "set_show": {
+          "n": 70,
+          "compile_rate": 0.7714,
+          "non_empty_rate": 1.0,
+          "non_empty_compile_rate": 0.7714,
+          "exact_match": 0.1143,
+          "edit_similarity": 0.4232
+        }
+      }
+    }
+  },
+  "gate": {
+    "passed": true,
+    "checks": {
+      "compile_gain_over_base": true,
+      "exact_match_gain_over_base": true,
+      "not_worse_than_prior_compile": true
+    },
+    "compile_gain_over_base": 0.1803,
+    "exact_match_gain_over_base": 0.1171
+  },
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "peft": "0.21.2",
+    "typst": "typst 0.15.1 (9dfd3a08)",
+    "gpu": "Tesla T4",
+    "base_7b_quant": "nf4"
+  }
+}

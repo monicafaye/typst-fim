@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-03",
+  "num_cases": 427,
+  "split_audit": {
+    "kept_files": 12888,
+    "unique_split_keys": 1999,
+    "cross_split_key_overlaps": 0,
+    "ground_truth_compile_rate": 1.0,
+    "grouping_method": "Normalized typst.toml repository URL (or homepage git URL) for typst/packages and GitHub repository URL for Typst-Train via typstfim/split.py canonical_group()."
+  },
+  "empty_baseline": {
+    "overall": {
+      "n": 427,
+      "compile_rate": 0.7728,
+      "non_empty_rate": 0.0,
+      "non_empty_compile_rate": 0.0,
+      "exact_match": 0.0,
+      "edit_similarity": 0.0
+    },
+    "by_category": {
+      "call_args": {
+        "n": 70,
+        "compile_rate": 0.6857,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "code_block": {
+        "n": 70,
+        "compile_rate": 0.9714,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "line": {
+        "n": 70,
+        "compile_rate": 0.4,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "markup": {
+        "n": 53,
+        "compile_rate": 1.0,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "math": {
+        "n": 24,
+        "compile_rate": 0.9583,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "multiline": {
+        "n": 70,
+        "compile_rate": 0.6,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      },
+      "set_show": {
+        "n": 70,
+        "compile_rate": 0.9714,
+        "non_empty_rate": 0.0,
+        "non_empty_compile_rate": 0.0,
+        "exact_match": 0.0,
+        "edit_similarity": 0.0
+      }
+    }
+  },
+  "paired_comparisons": {
+    "tuned_fp16": {
+      "vs_base": {
+        "compile_rate": {
+          "delta": 0.1803,
+          "ci95": [
+            0.1358,
+            0.2295
+          ],
+          "wins": 97,
+          "losses": 20,
+          "mcnemar_p": 2.56e-13
+        },
+        "exact_match": {
+          "delta": 0.1171,
+          "ci95": [
+            0.0867,
+            0.1499
+          ],
+          "wins": 52,
+          "losses": 2,
+          "mcnemar_p": 1.65e-13
+        },
+        "edit_similarity": {
+          "delta": 0.1606,
+          "ci95": [
+            0.1331,
+            0.1902
+          ]
+        }
+      },
+      "vs_base_3b": {
+        "compile_rate": {
+          "delta": 0.1171,
+          "ci95": [
+            0.0703,
+            0.1639
+          ],
+          "wins": 78,
+          "losses": 28,
+          "mcnemar_p": 1.25e-06
+        },
+        "exact_match": {
+          "delta": 0.0937,
+          "ci95": [
+            0.0609,
+            0.1288
+          ],
+          "wins": 51,
+          "losses": 11,
+          "mcnemar_p": 2.78e-07
+        },
+        "edit_similarity": {
+          "delta": 0.1215,
+          "ci95": [
+            0.0928,
+            0.1515
+          ]
+        }
+      },
+      "vs_base_7b": {
+        "compile_rate": {
+          "delta": 0.1569,
+          "ci95": [
+            0.1124,
+            0.2037
+          ],
+          "wins": 89,
+          "losses": 22,
+          "mcnemar_p": 9.63e-11
+        },
+        "exact_match": {
+          "delta": 0.0726,
+          "ci95": [
+            0.0398,
+            0.1077
+          ],
+          "wins": 43,
+          "losses": 12,
+          "mcnemar_p": 3.31e-05
+        },
+        "edit_similarity": {
+          "delta": 0.109,
+          "ci95": [
+            0.0808,
+            0.1392
+          ]
+        }
+      }
+    },
+    "tuned_Q8_0": {
+      "vs_base": {
+        "compile_rate": {
+          "delta": 0.185,
+          "ci95": [
+            0.1382,
+            0.2342
+          ],
+          "wins": 100,
+          "losses": 21,
+          "mcnemar_p": 1.61e-13
+        },
+        "exact_match": {
+          "delta": 0.1148,
+          "ci95": [
+            0.0843,
+            0.1475
+          ],
+          "wins": 52,
+          "losses": 3,
+          "mcnemar_p": 1.54e-12
+        },
+        "edit_similarity": {
+          "delta": 0.1639,
+          "ci95": [
+            0.1364,
+            0.1932
+          ]
+        }
+      },
+      "vs_base_3b": {
+        "compile_rate": {
+          "delta": 0.1218,
+          "ci95": [
+            0.0749,
+            0.1686
+          ],
+          "wins": 79,
+          "losses": 27,
+          "mcnemar_p": 4.33e-07
+        },
+        "exact_match": {
+          "delta": 0.0913,
+          "ci95": [
+            0.0585,
+            0.1265
+          ],
+          "wins": 50,
+          "losses": 11,
+          "mcnemar_p": 4.59e-07
+        },
+        "edit_similarity": {
+          "delta": 0.1248,
+          "ci95": [
+            0.0962,
+            0.1542
+          ]
+        }
+      },
+      "vs_base_7b": {
+        "compile_rate": {
+          "delta": 0.1616,
+          "ci95": [
+            0.1148,
+            0.2084
+          ],
+          "wins": 91,
+          "losses": 22,
+          "mcnemar_p": 3.7e-11
+        },
+        "exact_match": {
+          "delta": 0.0703,
+          "ci95": [
+            0.0375,
+            0.1054
+          ],
+          "wins": 44,
+          "losses": 14,
+          "mcnemar_p": 0.0001
+        },
+        "edit_similarity": {
+          "delta": 0.1122,
+          "ci95": [
+            0.0844,
+            0.142
+          ]
+        }
+      }
+    }
+  }
+}
