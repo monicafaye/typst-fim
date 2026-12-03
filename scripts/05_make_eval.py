@@ -46,7 +46,14 @@ def main() -> None:
             c["path"], c["root"] = r["path"], r["root"]
             f.write(json.dumps(c) + "\n")
 
-    print(f"eval files={len(recs)} groups={len({r['group'] for r in recs})} cases={len(cases)}")
+    split_keys = {r.get("split_key", r["group"]) for r in recs}
+    case_files = {c["file_id"] for c in cases}
+    case_keys = {by_id[fid].get("split_key", by_id[fid]["group"]) for fid in case_files}
+    print(
+        f"eval split: files={len(recs)} raw_groups={len({r['group'] for r in recs})} "
+        f"split_keys={len(split_keys)} | selected: cases={len(cases)} "
+        f"files={len(case_files)} split_keys={len(case_keys)}"
+    )
     print("categories:", dict(collections.Counter(c["category"] for c in cases)))
 
 

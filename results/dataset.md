@@ -22,9 +22,9 @@ Major drops were 1,639 `typst/packages` files and 10,971 `Typst-Train` files exc
 
 `scripts/03_dedup_split.py` prioritized `typst/packages` (commit `c46da27452ad970fbf0c94c2e03dc7ddad16692b`) over `Typst-Train`, dropped 488 exact whitespace-normalized duplicates and 404 near-duplicates (MinHash, 5-token shingles, Jaccard `0.8`), and assigned splits by hashing each file's canonical repository key via `typstfim/split.py`. Packages with a `typst.toml` repository URL normalize to `<host>/<owner>/<repo>`, matching their upstream `Typst-Train` GitHub repository and keeping multi-package monorepos together while leaving unrelated repositories with generic names (such as `cv` or `resume`) distinct.
 
-Across all 12,888 kept files and 1,999 unique `split_key` values, zero canonical repository keys overlap across `train`, `val`, and `eval`.
+Across all 12,888 kept files and 1,999 unique `split_key` values, zero canonical repository keys overlap across `train`, `val`, and `eval`. Because a `typst/packages` entry and its upstream `Typst-Train` repository share the same canonical `split_key` within a split, the per-source `Raw groups` column sums to 2,165 across those 1,999 canonical keys.
 
-| Split | Source | Files | Text (MB) | Groups |
+| Split | Source | Files | Text (MB) | Raw groups |
 | --- | --- | ---: | ---: | ---: |
 | `train` | `packages` | 10,200 | 53.7 | 1,437 |
 | `train` | `typst-train` | 1,667 | 4.9 | 523 |
@@ -44,7 +44,7 @@ Top licenses in `manifests/sources.jsonl` are MIT (9,951), Apache-2.0 (1,301), M
   - Span mix: 20,343 `random`, 8,767 `line`, 7,476 `multiline`, 6,546 `call_args`, 5,594 `code_block`, 1,172 `set_show`, 524 `math`, and 484 `markup`.
 - Validation (`work/fim_val.jsonl`, `work/plain_val.jsonl`): 2,121 fill-in-the-middle examples and 246 plain examples (8.8 MB JSONL).
 
-`scripts/05_make_eval.py` built 427 held-out evaluation cases (`work/eval_cases.jsonl`) across 79 held-out groups (maximum 5 cases per canonical `split_key` per category):
+`scripts/05_make_eval.py` built 427 held-out evaluation cases (`work/eval_cases.jsonl`) across 73 canonical repository groups and 244 files, drawn from the 76 canonical `split_key` values and 79 raw groups in the `eval` split, capping each canonical `split_key` at 5 cases per category:
 
 - `line`: 70, `multiline`: 70, `code_block`: 70, `call_args`: 70, `set_show`: 70, `markup`: 53, `math`: 24.
 

@@ -117,11 +117,11 @@ Training hyperparameters:
 - Rank and alpha: `r = 32`, `alpha = 64`, dropout `0.05` (36,929,536 trainable parameters, 2.34% of total weights).
 - Loss masking and trimming: prompt tokens masked to `-100` on fill-in-the-middle rows so gradients apply only to completion tokens; sequences exceeding 2,048 tokens (3,994 training rows and 126 validation rows) were left-trimmed while preserving the leading `<|fim_prefix|>` token.
 - Schedule: 1 epoch (1,765 steps), cosine decay, peak learning rate `2e-4`, 3% warmup, effective batch size 32, max sequence length 2,048.
-- Validation loss: `0.9497` at step 200 down monotonically to `0.8618` at step 1,765 across 2,367 validation examples.
+- Validation loss: `0.9497` at step 200 down monotonically to `0.8618` at step 1,765 across 2,367 validation examples, dropping by `0.0003` over the final 165 steps. Full training and validation curves are saved in `results/train_summary.json`.
 
 ## Evaluation
 
-All models were evaluated on the same 427 strictly unseen held-out fill-in-the-middle cases with greedy decoding and a 64-token cap, then scored locally in the same `typst 0.15.1` environment (where all 427 ground-truth spans compile at `1.0000`). Single-line categories (`line`, `markup`) truncate at the first newline.
+All models were evaluated on the same 427 strictly unseen held-out fill-in-the-middle cases across 73 canonical repository groups and 244 files, using greedy decoding and a 64-token cap, then scored locally in the same `typst 0.15.1` environment where all 427 ground-truth spans compile at `1.0000`. Single-line categories (`line`, `markup`) truncate at the first newline.
 
 ### Overall metrics (427 strictly unseen cases)
 
@@ -136,11 +136,11 @@ All models were evaluated on the same 427 strictly unseen held-out fill-in-the-m
 | `typst-fim` `Q8_0` GGUF | GGUF | `0.8314` | `1.0000` | `0.2553` | `0.5498` |
 | `typst-fim` `Q4_K_M` GGUF | GGUF | `0.8454` | `1.0000` | `0.2553` | `0.5442` |
 
-Because empty spans in `code_block`, `math`, `set_show`, and `markup` often still compile in Typst, the empty-string baseline reaches `0.7728` compile rate at `0.0000` exact match. All three `typst-fim` variants produce non-empty completions on 427 of 427 cases (`100.0%`).
+Because empty spans in `code_block`, `math`, `set_show`, and `markup` often still compile in Typst, the empty-string baseline compiles on 330 of 427 cases, or `77.28%`, at `0.0000` exact match. On the 97 non-vacuous cases where `""` fails to compile, `typst-fim` reaches `0.7732` compile rate and `0.3505` exact match in fp16, and `0.7732` compile rate and `0.3402` exact match in `Q8_0`, compared to `0.5258` and `0.1959` for `Qwen/Qwen2.5-Coder-1.5B`, `0.6289` and `0.2165` for `3B` fp16, and `0.6186` and `0.2784` for `7B` 4-bit NF4. All three `typst-fim` variants produce non-empty completions on all 427 cases.
 
-On paired bootstrap tests (5,000 resamples) and two-sided McNemar tests, `typst-fim` `Q8_0` beats `Qwen/Qwen2.5-Coder-7B` (4-bit NF4) by `+0.1616` compile rate (`95% CI [+0.1148, +0.2084]`, `p = 3.70e-11`) and `+0.0703` exact match (`95% CI [+0.0375, +0.1054]`, `p = 1.00e-04`).
+Using 5,000 repository-cluster bootstrap resamples across the 73 evaluation repository keys in `eval/audit_eval.py`, `typst-fim` `Q8_0` beats `Qwen/Qwen2.5-Coder-7B` 4-bit NF4 by `+0.1616` compile rate with cluster 95% CI `[+0.1054, +0.2156]` and two-sided McNemar `p = 3.70e-11`, and by `+0.0703` exact match with cluster 95% CI `[+0.0381, +0.1071]` and `p = 1.00e-04`. Because `7B` ran in 4-bit NF4 on a 16 GB GPU, `Qwen/Qwen2.5-Coder-3B` fp16 is the largest full-precision baseline, where `typst-fim` `Q8_0` gains `+0.1218` compile rate with cluster 95% CI `[+0.0714, +0.1746]` and `+0.0913` exact match with cluster 95% CI `[+0.0575, +0.1287]`.
 
-`TechxGenus/Typst-Coder-1.5B` uses `<|im_end|>` as its end-of-sequence token and its model card documents chat prompting rather than fill-in-the-middle training. Its row is included as an off-the-shelf Typst prior-art check rather than an apples-to-apples fill-in-the-middle competitor.
+`TechxGenus/Typst-Coder-1.5B` uses `<|im_end|>` as its end-of-sequence token and its model card documents chat prompting rather than fill-in-the-middle training. Its row is included as an off-the-shelf Typst check rather than a direct fill-in-the-middle competitor.
 
 ### Per-category compile rate and exact match (427 cases)
 
@@ -170,4 +170,5 @@ Measured with `llama-server` (`llama.cpp` `b12894`, CUDA 12.8, `-ngl 99 -c 8192 
 - **Typst-only specialist.** Training used 100% Typst code. Retention on general programming languages (Python, Rust, JavaScript) was not evaluated, so deploy this model specifically for `.typ` files rather than as a general-purpose code completer.
 - **Typst version.** Training and compile verification used Typst `0.15.1`. APIs added or changed in later Typst releases do not appear in the training set.
 - **Unseen package APIs in `set_show`.** `set_show` rules remain the lowest-scoring category at `77.14%` compile rate and `11.43%` exact match. Common failures include guessing package-named `#show` entry points after wildcard imports and inventing template keyword arguments or image paths that are not defined in the imported package.
+- **Owner-level split scope and 64-token evaluation cap.** Splitting by canonical repository URL eliminates cross-split repository overlap across all 1,999 keys, while separate repositories owned by the same account remain independent; 21 of 68 repository owners in `eval` also own different repositories in `train`. In addition, evaluation caps generation at 64 tokens while 37 of 427 reference spans exceed 200 characters, mostly in `code_block` and `set_show`.
 - **Context and RAM cache bounds.** Training used a 2,048-token cap, while dense Unicode and CJK files in the held-out set tokenize up to 4,151 tokens within 6,000 characters. Serve with `-c 8192`. `llama-server` defaults to `--cache-ram 8192`, which can fill host RAM and trigger swap thrashing on memory-constrained hosts, so pass `--cache-ram 256` or `--cache-ram 0`.

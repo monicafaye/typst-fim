@@ -1,7 +1,6 @@
 # Training configuration for typst-fim (smoke and full LoRA/QLoRA runs)
 
 base_model: Qwen/Qwen2.5-Coder-1.5B
-load_in_4bit: auto # 4-bit QLoRA on <20 GB or non-bf16 GPUs (T4); bf16 LoRA on L4 / A100
 max_seq_length: 2048
 
 lora:
@@ -22,11 +21,11 @@ optim:
   schedule: cosine
   warmup_ratio: 0.03
   epochs: 1 # ~58.5 MB (~18-20M tokens)
-  per_device_batch: 4
-  grad_accum: 8
+  effective_batch: 32
+  per_device_batch: auto # auto picks 2/4/8 by GPU VRAM; set an integer to fix micro-batch size
   weight_decay: 0.01
 
-precision: auto # fp16 on T4, bf16 on L4 / A100
+precision: auto # fp16 LoRA on non-bf16 GPUs (T4); bf16 LoRA on L4 / A100; set to 4bit for QLoRA
 checkpoint_every: 200
 eval_every: 200
 seed: 0

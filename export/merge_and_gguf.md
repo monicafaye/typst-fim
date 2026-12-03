@@ -4,17 +4,16 @@ Pre-exported `Q8_0` and `Q4_K_M` GGUF files, merged fp16 weights, and the `adapt
 
 ## 1. Merge the LoRA adapter in fp16
 
-`export/merge_lora.py` merges an adapter directory (or `.tar.gz` archive) into `Qwen/Qwen2.5-Coder-1.5B` in fp16 on CPU:
+`export/merge_lora.py` merges an adapter directory or `.tar.gz` archive into `Qwen/Qwen2.5-Coder-1.5B` in fp16 on CPU using the `export` extra in `pyproject.toml`:
 
 ```sh
-uv run --python 3.12 \
-  --extra-index-url https://download.pytorch.org/whl/cpu \
-  --index-strategy unsafe-best-match \
-  --with torch --with transformers --with peft --with accelerate --with safetensors \
-  python export/merge_lora.py \
-    --adapter work/adapters/full \
-    --output work/export/merged-fp16
+uv sync --extra export
+uv run python export/merge_lora.py \
+  --adapter work/adapters/full \
+  --output work/export/merged-fp16
 ```
+
+To avoid downloading CUDA PyTorch wheels on a CPU-only machine, pass `--extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match` to `uv sync --extra export`.
 
 ## 2. Build or install `llama.cpp`
 

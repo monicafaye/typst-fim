@@ -29,6 +29,10 @@ from eval.metrics import check_gate, score_predictions
 
 SINGLE_LINE_CATS = {"line", "markup"}
 STOP_STRINGS = ("<|endoftext|>", "<|file_sep|>", "<|fim_pad|>", "<fim_pad>")
+STYLE_STOP_TOKENS = {
+    "qwen": ("<|endoftext|>", "<|file_sep|>", "<|fim_pad|>"),
+    "yi": ("<fim_pad>",),
+}
 VALID_MODELS = ("empty", "base", "base_3b", "base_7b", "prior", "tuned")
 
 
@@ -57,6 +61,24 @@ def format_prompt(case: dict, style: str) -> str:
     raise ValueError(f"Unknown prompt style: {style}")
 
 
+def resolve_eos_token_ids(tok, style: str) -> list[int]:
+    """Return deduplicated EOS and FIM stop token IDs supported by `tok`."""
+    ids: list[int] = []
+    eos = getattr(tok, "eos_token_id", None)
+    if isinstance(eos, int):
+        ids.append(eos)
+    elif isinstance(eos, (list, tuple)):
+        ids.extend(i for i in eos if isinstance(i, int))
+
+    unk = getattr(tok, "unk_token_id", None)
+    for token_str in STYLE_STOP_TOKENS.get(style, ()):
+        tid = tok.convert_tokens_to_ids(token_str)
+        if isinstance(tid, int) and tid != unk and tid not in ids:
+            if tok.convert_ids_to_tokens(tid) == token_str:
+                ids.append(tid)
+    return ids
+
+
 def clean_generation(text: str, category: str) -> str:
     for stop in STOP_STRINGS:
         if stop in text:
@@ -64,6 +86,17 @@ def clean_generation(text: str, category: str) -> str:
     if category in SINGLE_LINE_CATS and "\n" in text:
         text = text.split("\n", 1)[0]
     return text
+
+
+def decode_and_clean(tok, gen_ids: list[int], stop_ids: set[int], category: str) -> str:
+    """Truncate generated token IDs at the first stop token ID before decoding."""
+    cut = len(gen_ids)
+    for idx, tid in enumerate(gen_ids):
+        if tid in stop_ids:
+            cut = idx
+            break
+    raw = tok.decode(gen_ids[:cut], skip_special_tokens=True)
+    return clean_generation(raw, category)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -117,6 +150,10 @@ def main(argv: list[str] | None = None) -> None:
             model = PeftModel.from_pretrained(model, str(adapter_dir))
         model.eval()
 
+        eos_ids = resolve_eos_token_ids(tok, style)
+        eos_set = set(eos_ids)
+        pad_id = tok.eos_token_id if tok.eos_token_id is not None else eos_ids[0]
+
         preds: dict[str, str] = {}
         for idx, c in enumerate(cases, 1):
             prompt = format_prompt(c, style)
@@ -126,11 +163,11 @@ def main(argv: list[str] | None = None) -> None:
                     **inp,
                     max_new_tokens=cli.max_new_tokens,
                     do_sample=False,
-                    eos_token_id=tok.eos_token_id,
-                    pad_token_id=tok.eos_token_id,
+                    eos_token_id=eos_ids if len(eos_ids) > 1 else eos_ids[0],
+                    pad_token_id=pad_id,
                 )
-            raw = tok.decode(out[0][inp["input_ids"].shape[-1] :], skip_special_tokens=True)
-            preds[c["case_id"]] = clean_generation(raw, c["category"])
+            gen_ids = out[0][inp["input_ids"].shape[-1] :].tolist()
+            preds[c["case_id"]] = decode_and_clean(tok, gen_ids, eos_set, c["category"])
             if idx % 100 == 0:
                 print(f"  [{model_id}] {idx}/{len(cases)} ({time.monotonic() - t0:.1f}s)", flush=True)
 

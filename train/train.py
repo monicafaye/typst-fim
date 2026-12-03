@@ -27,7 +27,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--data-dir", type=pathlib.Path, default=pathlib.Path("work"))
     p.add_argument("--output-dir", type=pathlib.Path, default=pathlib.Path("work/train_out"))
     p.add_argument("--mode", choices=["smoke", "full"], default="full")
-    p.add_argument("--precision", choices=["auto", "bf16", "fp16", "4bit"], default="auto")
+    p.add_argument(
+        "--precision",
+        choices=["auto", "bf16", "fp16", "4bit"],
+        default=None,
+        help="Override `precision` from config.yaml.",
+    )
     p.add_argument("--chunk-size", type=int, default=1024, help="Active-token lm_head chunk size.")
     p.add_argument("--resume", default="auto", help="'auto', 'none', or a checkpoint directory path.")
     p.add_argument("--skip-sanity", action="store_true", help="Skip post-training 3-prompt sanity check.")
@@ -89,6 +94,45 @@ def tokenize_rows(
     return out, trimmed
 
 
+def resolve_precision(cli_precision: str | None, cfg: dict[str, Any], native_bf16: bool) -> tuple[bool, bool]:
+    """Resolve (use_4bit, use_bf16) from CLI flag, config.yaml, and GPU capabilities."""
+    mode = cli_precision if cli_precision is not None else str(cfg.get("precision", "auto"))
+    if mode not in {"auto", "bf16", "fp16", "4bit"}:
+        raise ValueError(f"Unsupported precision mode: {mode}")
+    if cli_precision is None and cfg.get("load_in_4bit") is True and mode == "auto":
+        mode = "4bit"
+    if mode == "4bit":
+        return True, native_bf16
+    if mode == "bf16":
+        return False, True
+    if mode == "fp16":
+        return False, False
+    return False, native_bf16
+
+
+def resolve_batch_config(opt: dict[str, Any], vram_gb: float) -> tuple[int, int, bool]:
+    """Resolve (per_device_batch, grad_accum, use_grad_ckpt) from config and GPU VRAM."""
+    raw_pdb = opt.get("per_device_batch", "auto")
+    if "effective_batch" in opt:
+        eff_batch = int(opt["effective_batch"])
+    else:
+        if raw_pdb == "auto":
+            raise ValueError("config optim must set effective_batch when per_device_batch is 'auto'")
+        eff_batch = int(raw_pdb) * int(opt.get("grad_accum", 1))
+
+    if raw_pdb == "auto":
+        per_device_batch = 8 if vram_gb >= 35 else (4 if vram_gb >= 20 else 2)
+        grad_accum = max(1, eff_batch // per_device_batch)
+    else:
+        per_device_batch = int(raw_pdb)
+        if "grad_accum" in opt and "effective_batch" not in opt:
+            grad_accum = int(opt["grad_accum"])
+        else:
+            grad_accum = max(1, eff_batch // per_device_batch)
+    use_grad_ckpt = vram_gb < 35
+    return per_device_batch, grad_accum, use_grad_ckpt
+
+
 def main(argv: list[str] | None = None) -> None:
     cli = parse_args(argv)
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
@@ -111,15 +155,7 @@ def main(argv: list[str] | None = None) -> None:
     vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
     gpu_name = torch.cuda.get_device_name(0)
 
-    if cli.precision == "4bit":
-        use_4bit, use_bf16 = True, native_bf16
-    elif cli.precision == "bf16":
-        use_4bit, use_bf16 = False, True
-    elif cli.precision == "fp16":
-        use_4bit, use_bf16 = False, False
-    else:
-        use_4bit = False
-        use_bf16 = native_bf16
+    use_4bit, use_bf16 = resolve_precision(cli.precision, cfg, native_bf16)
 
     print(
         f"GPU: {gpu_name} | cap: {cap} | VRAM: {vram_gb:.1f} GiB | "
@@ -216,10 +252,7 @@ def main(argv: list[str] | None = None) -> None:
     final_dir.mkdir(parents=True, exist_ok=True)
 
     opt = cfg["optim"]
-    eff_batch = int(opt["per_device_batch"]) * int(opt["grad_accum"])
-    per_device_batch = 8 if vram_gb >= 35 else (4 if vram_gb >= 20 else 2)
-    grad_accum = max(1, eff_batch // per_device_batch)
-    use_grad_ckpt = vram_gb < 35
+    per_device_batch, grad_accum, use_grad_ckpt = resolve_batch_config(opt, vram_gb)
     max_steps = min(int(smoke_cfg["max_steps"]), 60) if cli.mode == "smoke" else -1
     ckpt_every = min(int(smoke_cfg["checkpoint_every"]), max_steps) if cli.mode == "smoke" else int(cfg["checkpoint_every"])
     eval_every = min(int(smoke_cfg["eval_every"]), max_steps) if cli.mode == "smoke" else int(cfg["eval_every"])

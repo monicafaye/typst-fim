@@ -27,11 +27,22 @@ All models were scored locally in the same `typst 0.15.1` environment where all 
 | `tuned` (`Q8_0` GGUF) | GGUF | `0.8314` | `1.0000` | `0.2553` | `0.5498` | pass (`+0.1850` / `+0.1148`) |
 | `tuned` (`Q4_K_M` GGUF) | GGUF | `0.8454` | `1.0000` | `0.2553` | `0.5442` | pass (`+0.1990` / `+0.1148`) |
 
-Paired statistical checks (`results/eval_audit.json`, 5,000 bootstrap resamples and two-sided McNemar test):
+Paired statistical checks from `eval/audit_eval.py` and `results/eval_audit.json`, using 5,000 repository-cluster bootstrap resamples across the 73 evaluation `split_key` clusters and two-sided exact McNemar tests:
 
-- `Q8_0` vs `Qwen2.5-Coder-1.5B`: `+0.1850` compile (`95% CI [+0.1382, +0.2342]`, `p = 1.61e-13`), `+0.1148` exact match (`95% CI [+0.0843, +0.1475]`, `p = 1.54e-12`).
-- `Q8_0` vs `Qwen2.5-Coder-3B`: `+0.1218` compile (`95% CI [+0.0749, +0.1686]`, `p = 4.33e-07`), `+0.0913` exact match (`95% CI [+0.0585, +0.1265]`, `p = 4.59e-07`).
-- `Q8_0` vs `Qwen2.5-Coder-7B` (4-bit NF4): `+0.1616` compile (`95% CI [+0.1148, +0.2084]`, `p = 3.70e-11`), `+0.0703` exact match (`95% CI [+0.0375, +0.1054]`, `p = 1.00e-04`).
+- `Q8_0` vs `Qwen2.5-Coder-1.5B`: `+0.1850` compile, cluster 95% CI `[+0.1263, +0.2456]`, item 95% CI `[+0.1382, +0.2342]`, `p = 1.61e-13`; `+0.1148` exact match, cluster 95% CI `[+0.0780, +0.1580]`, `p = 1.54e-12`.
+- `Q8_0` vs `Qwen2.5-Coder-3B` fp16: `+0.1218` compile, cluster 95% CI `[+0.0714, +0.1746]`, item 95% CI `[+0.0749, +0.1686]`, `p = 4.33e-07`; `+0.0913` exact match, cluster 95% CI `[+0.0575, +0.1287]`, `p = 4.59e-07`.
+- `Q8_0` vs `Qwen2.5-Coder-7B` 4-bit NF4: `+0.1616` compile, cluster 95% CI `[+0.1054, +0.2156]`, item 95% CI `[+0.1148, +0.2084]`, `p = 3.70e-11`; `+0.0703` exact match, cluster 95% CI `[+0.0381, +0.1071]`, `p = 1.00e-04`.
+
+Non-vacuous subset, covering the 97 evaluation cases where predicting `""` fails to compile:
+
+| Model | Non-vacuous compile | Non-vacuous exact match | Non-vacuous edit similarity |
+| --- | ---: | ---: | ---: |
+| `Qwen/Qwen2.5-Coder-1.5B` fp16 | `0.5258` | `0.1959` | `0.4263` |
+| `Qwen/Qwen2.5-Coder-3B` fp16 | `0.6289` | `0.2165` | `0.5070` |
+| `Qwen/Qwen2.5-Coder-7B` 4-bit NF4 | `0.6186` | `0.2784` | `0.5110` |
+| `typst-fim` fp16 | `0.7732` | `0.3505` | `0.6276` |
+| `typst-fim` `Q8_0` GGUF | `0.7732` | `0.3402` | `0.6206` |
+| `typst-fim` `Q4_K_M` GGUF | `0.7938` | `0.3505` | `0.6280` |
 
 ## Local latency on RTX 3050 6 GB
 

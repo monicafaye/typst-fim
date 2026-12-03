@@ -7,7 +7,7 @@
 
 ## Results
 
-All models ran on the same 427 strictly unseen held-out fill-in-the-middle cases across 79 canonical repository groups with zero cross-source train/eval overlap. Every prediction was spliced back into its source tree and compiled locally with Typst `0.15.1` (where all 427 ground-truth spans compile at `1.0000`).
+All models ran on the same 427 strictly unseen held-out fill-in-the-middle cases across 73 canonical repository groups and 244 files, drawn from the 76-group evaluation split with zero cross-source repository overlap. Every prediction was spliced back into its source tree and compiled locally with Typst `0.15.1`, where all 427 ground-truth spans compile at `1.0000`.
 
 | Model | Format | Size | Compile rate | Non-empty rate | Exact match | Edit similarity | Median TTFT (512 tok) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -22,10 +22,10 @@ All models ran on the same 427 strictly unseen held-out fill-in-the-middle cases
 
 Evaluation notes:
 
-- **Beating larger generalists.** On the 427 held-out cases, `typst-fim` (`Q8_0`, 1.5B) beats `Qwen/Qwen2.5-Coder-7B` (4-bit NF4, 4.7x larger) by `+0.1616` compile rate (`95% CI [+0.1148, +0.2084]`, McNemar `p = 3.70e-11`), `+0.0703` exact match (`95% CI [+0.0375, +0.1054]`, `p = 1.00e-04`), and `+0.1122` edit similarity. Against `Qwen/Qwen2.5-Coder-3B` (fp16), it gains `+0.1218` compile rate and `+0.0913` exact match. Against its own `Qwen/Qwen2.5-Coder-1.5B` base, it gains `+0.1850` compile rate and `+0.1148` exact match.
-- **Vacuous compile floor.** Deleting the contents of `{}`, `$$`, a `#set` or `#show` rule, or a heading often leaves valid Typst, so predicting `""` compiles on `77.28%` of cases with `0.0000` exact match. Evaluate `compile_rate` together with `non_empty_rate`, `exact_match`, and `edit_similarity`. All three `typst-fim` formats produce non-empty predictions on all 427 of 427 cases (`100.0%`).
-- **Zero-leakage split audit.** [typstfim/split.py](typstfim/split.py) normalizes each `typst/packages` entry using its `typst.toml` `repository` URL (matching upstream `TechxGenus/Typst-Train` GitHub URLs and grouping multi-package monorepos together while keeping unrelated generic names such as `cv` or `resume` distinct). Zero of the 1,999 canonical repository keys overlap across `train`, `val`, and `eval`. See [results/eval_audit.json](results/eval_audit.json).
-- **Prior-art caveat.** `TechxGenus/Typst-Coder-1.5B` uses `<|im_end|>` as its end-of-sequence token and its Hugging Face card documents chat usage with `apply_chat_template` rather than fill-in-the-middle training. Its row shows off-the-shelf fill-in-the-middle behavior, not an apples-to-apples fill-in-the-middle competitor.
+- **Comparison against larger generalists.** On the 427 held-out cases, `typst-fim` `Q8_0` at 1.5B parameters beats `Qwen/Qwen2.5-Coder-7B` in 4-bit NF4 by `+0.1616` compile rate with a repository-cluster 95% CI of `[+0.1054, +0.2156]` and McNemar `p = 3.70e-11`, `+0.0703` exact match with a cluster 95% CI of `[+0.0381, +0.1071]` and `p = 1.00e-04`, and `+0.1122` edit similarity. Because `7B` ran in 4-bit NF4 on a 16 GB GPU, `Qwen/Qwen2.5-Coder-3B` fp16 is the largest full-precision baseline, and `typst-fim` `Q8_0` beats it by `+0.1218` compile rate with cluster 95% CI `[+0.0714, +0.1746]` and `+0.0913` exact match with cluster 95% CI `[+0.0575, +0.1287]`. Against its own `Qwen/Qwen2.5-Coder-1.5B` base, it gains `+0.1850` compile rate and `+0.1148` exact match.
+- **Vacuous floor and non-vacuous subset.** Deleting the contents of `{}`, `$$`, a `#set` or `#show` rule, or a heading often leaves valid Typst, so predicting `""` compiles on 330 of 427 cases, or `77.28%`, at `0.0000` exact match. On the 97 non-vacuous cases where `""` fails to compile, `typst-fim` reaches `0.7732` compile rate and `0.3505` exact match in fp16, and `0.7732` compile rate and `0.3402` exact match in `Q8_0`, versus `0.5258` and `0.1959` for `Qwen/Qwen2.5-Coder-1.5B`, `0.6289` and `0.2165` for `3B` fp16, and `0.6186` and `0.2784` for `7B` NF4. All three `typst-fim` formats produce non-empty predictions on all 427 cases.
+- **Split audit and evaluation bounds.** [typstfim/split.py](typstfim/split.py) normalizes each `typst/packages` entry using its `typst.toml` `repository` URL alongside `TechxGenus/Typst-Train` GitHub URLs. Zero of the 1,999 canonical repository keys overlap across `train`, `val`, and `eval`, and zero packages lacking a repository URL collide with `Typst-Train` repository names across splits. Separate repositories by the same account are not merged, so 21 of 68 repository owners in `eval` also appear in `train`. Generation uses a 64-token cap, while 37 of 427 ground-truth spans exceed 200 characters. Reproduce all split checks and cluster-bootstrapped intervals with [eval/audit_eval.py](eval/audit_eval.py) and inspect [results/eval_audit.json](results/eval_audit.json).
+- **Prior-art caveat.** `TechxGenus/Typst-Coder-1.5B` uses `<|im_end|>` as its end-of-sequence token and its Hugging Face card documents chat usage with `apply_chat_template` rather than fill-in-the-middle training. Its row shows off-the-shelf fill-in-the-middle behavior rather than a direct fill-in-the-middle competitor.
 
 Latency measurements come from uncached streaming `/completion` requests against `llama-server` (`llama.cpp` `b12894`, CUDA 12.8) on an RTX 3050 6 GB GPU. At 1,500 prompt tokens, median time to first token is `292.2 ms` for `Q8_0` and `299.1 ms` for `Q4_K_M`.
 
@@ -164,10 +164,10 @@ vim.g.llama_config = {
 - `typstfim/`: dataset helpers for SPDX license parsing, quality checks, Typst span extraction, fill-in-the-middle formatting, MinHash deduplication, and repository-URL group splitting.
 - `scripts/`: numbered dataset pipeline scripts from `01_collect.py` through `05_make_eval.py`.
 - `train/`: training hyperparameters (`config.yaml`) and standalone LoRA/QLoRA trainer (`train.py`).
-- `eval/`: compile-rate, non-empty-rate, exact-match, and edit-similarity metrics (`metrics.py`) and standalone evaluation runner (`run_eval.py`).
+- `eval/`: compile-rate, non-empty-rate, exact-match, and edit-similarity metrics (`metrics.py`), standalone evaluation runner (`run_eval.py`), and split-integrity and cluster-bootstrap audit script (`audit_eval.py`).
 - `export/`: CPU LoRA merge script (`merge_lora.py`), GGUF quality and latency benchmark (`eval_and_bench_gguf.py`), and `llama.cpp` export steps (`merge_and_gguf.md`).
 - `manifests/`: `sources.jsonl` recording source, package version or repository, `repository` URL, canonical `split_key`, SPDX license, character count, SHA-256 hash, and split for all 12,888 kept files.
-- `results/`: source audit, dataset summary, benchmark summary, and committed evaluation JSON outputs.
+- `results/`: source audit, dataset summary, benchmark summary, training loss summary (`train_summary.json`), and committed evaluation and audit JSON outputs.
 - `tests/`: unit tests for the dataset pipeline and evaluation metrics.
 
 ## Tests
@@ -215,7 +215,11 @@ uv run python train/train.py --mode full --output-dir work/train_out
 uv run python eval/run_eval.py \
   --models empty,base,base_3b,base_7b,prior,tuned \
   --adapter work/train_out/adapters/full \
+  --save-preds work/eval_preds.json \
   --output results/eval_fp16.json
+uv run python eval/audit_eval.py \
+  --baselines work/eval_preds.json \
+  --output results/eval_audit.json
 ```
 
 Follow [export/merge_and_gguf.md](export/merge_and_gguf.md) to merge a trained LoRA adapter on CPU, convert to GGUF, quantize `Q8_0` and `Q4_K_M`, and benchmark locally.
